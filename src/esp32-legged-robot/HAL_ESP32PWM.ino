@@ -26,15 +26,16 @@ void initServoHAL() {
 void doLeg(leg &_leg)
 {
 	uint8_t l = _leg.id.id*LEG_DOF;
-	ESP32_ISR_Servos.setPulseWidth(esp32pwmServos[l+0], servoPulse[_leg.id.id][ALPHA]);
-	ESP32_ISR_Servos.setPulseWidth(esp32pwmServos[l+1], servoPulse[_leg.id.id][BETA]);
+	// Use smoothed values instead of raw target values
+	ESP32_ISR_Servos.setPulseWidth(esp32pwmServos[l+0], servoPulseCurrent[_leg.id.id][ALPHA]);
+	ESP32_ISR_Servos.setPulseWidth(esp32pwmServos[l+1], servoPulseCurrent[_leg.id.id][BETA]);
 	#if LEG_DOF > 2
-		ESP32_ISR_Servos.setPulseWidth(esp32pwmServos[l+2], servoPulse[_leg.id.id][GAMMA]);
+		ESP32_ISR_Servos.setPulseWidth(esp32pwmServos[l+2], servoPulseCurrent[_leg.id.id][GAMMA]);
 	#endif
 	#if LEG_DOF > 3
-		ESP32_ISR_Servos.setPulseWidth(esp32pwmServos[l+3], servoPulse[_leg.id.id][DELTA]);
-		ESP32_ISR_Servos.setPulseWidth(esp32pwmServos[l+4], servoPulse[_leg.id.id][EPSILON]);
-		ESP32_ISR_Servos.setPulseWidth(esp32pwmServos[l+5], servoPulse[_leg.id.id][ZETA]);
+		ESP32_ISR_Servos.setPulseWidth(esp32pwmServos[l+3], servoPulseCurrent[_leg.id.id][DELTA]);
+		ESP32_ISR_Servos.setPulseWidth(esp32pwmServos[l+4], servoPulseCurrent[_leg.id.id][EPSILON]);
+		ESP32_ISR_Servos.setPulseWidth(esp32pwmServos[l+5], servoPulseCurrent[_leg.id.id][ZETA]);
 	#endif
 }
 

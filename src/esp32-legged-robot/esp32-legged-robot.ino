@@ -91,6 +91,7 @@ unsigned long serviceFastLoopTime;
 bool HALEnabled = true;
 
 uint16_t servoPulse[LEG_NUM][LEG_DOF];
+uint16_t servoPulseCurrent[LEG_NUM][LEG_DOF]; // Current smoothed PWM values
 
 // Gait
 uint16_t ticksPerGaitItem    = 0;

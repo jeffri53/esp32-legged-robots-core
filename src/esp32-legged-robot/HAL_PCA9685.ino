@@ -10,15 +10,16 @@ void initServoHAL() {
 
 void doLeg(leg &_leg)
 {
-	pwm.writeMicroseconds(_leg.hal.pin.alpha, servoPulse[_leg.id.id][ALPHA]);
-	pwm.writeMicroseconds(_leg.hal.pin.beta,  servoPulse[_leg.id.id][BETA]);
+	// Use smoothed values instead of raw target values
+	pwm.writeMicroseconds(_leg.hal.pin.alpha, servoPulseCurrent[_leg.id.id][ALPHA]);
+	pwm.writeMicroseconds(_leg.hal.pin.beta,  servoPulseCurrent[_leg.id.id][BETA]);
 	#if LEG_DOF > 2
-		pwm.writeMicroseconds(_leg.hal.pin.gamma, servoPulse[_leg.id.id][GAMMA]);
+		pwm.writeMicroseconds(_leg.hal.pin.gamma, servoPulseCurrent[_leg.id.id][GAMMA]);
 	#endif
 	#if LEG_DOF > 3
-		pwm.writeMicroseconds(_leg.hal.pin.delta,   servoPulse[_leg.id.id][DELTA]);
-		pwm.writeMicroseconds(_leg.hal.pin.epsilon, servoPulse[_leg.id.id][EPSILON]);
-		pwm.writeMicroseconds(_leg.hal.pin.zeta,    servoPulse[_leg.id.id][ZETA]);
+		pwm.writeMicroseconds(_leg.hal.pin.delta,   servoPulseCurrent[_leg.id.id][DELTA]);
+		pwm.writeMicroseconds(_leg.hal.pin.epsilon, servoPulseCurrent[_leg.id.id][EPSILON]);
+		pwm.writeMicroseconds(_leg.hal.pin.zeta,    servoPulseCurrent[_leg.id.id][ZETA]);
 	#endif
 }
 

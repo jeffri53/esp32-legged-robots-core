@@ -13,6 +13,14 @@ void initServo()
 	Serial.print(xPortGetCoreID());
 	Serial.print(" ");
 	initServoHAL();
+	
+	// Initialize smoothed PWM values to prevent jerky startup
+	for (uint8_t i = 0; i < LEG_NUM; i++) {
+		for (uint8_t j = 0; j < LEG_DOF; j++) {
+			servoPulseCurrent[i][j] = servoMainProfile.deg90; // Start at center position
+		}
+	}
+	
 	Serial.println();
 	isServoReady = true;
 }
@@ -37,10 +45,40 @@ void setMotorsToCalibratePosition()
 	}
 }
 
+// Smoothing factor (0.0 to 1.0). Lower values = smoother but slower response
+// 0.1 = very smooth, 0.5 = medium, 1.0 = no smoothing (instant)
+#ifndef SERVO_SMOOTHING_FACTOR
+#define SERVO_SMOOTHING_FACTOR 0.15  // Default: smooth movement
+#endif
+
 void servoSet()
 {
 	for (uint8_t i = 0; i < LEG_NUM; i++) {
 		setLegPWM(legs[i]);
+	}
+	
+	// Apply smoothing to reduce jerky movements
+	smoothServoPulse();
+}
+
+void smoothServoPulse()
+{
+	// Smooth transition from current to target PWM values
+	for (uint8_t i = 0; i < LEG_NUM; i++) {
+		for (uint8_t j = 0; j < LEG_DOF; j++) {
+			int16_t target = servoPulse[i][j];
+			int16_t current = servoPulseCurrent[i][j];
+			
+			// Calculate difference
+			int16_t diff = target - current;
+			
+			// Apply smoothing: move only a fraction of the difference
+			if (abs(diff) > 1) {  // Only update if difference is significant (>1 microsecond)
+				servoPulseCurrent[i][j] = current + (int16_t)(diff * SERVO_SMOOTHING_FACTOR);
+			} else {
+				servoPulseCurrent[i][j] = target;  // Close enough, set directly
+			}
+		}
 	}
 }
 
